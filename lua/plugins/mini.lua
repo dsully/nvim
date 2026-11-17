@@ -168,10 +168,39 @@ local modules = {
                 }
             end
 
+            -- A bare all-digit value (128000) is ambiguous; treat it as a color only when an unambiguous color is nearby.
+            ---@param buf_id integer
+            ---@param line integer
+            local near_unambiguous_color = function(buf_id, line)
+                local radius = 3
+
+                for _, text in ipairs(vim.api.nvim_buf_get_lines(buf_id, math.max(line - 1 - radius, 0), line + radius, false)) do
+                    if text:find("^#%x%x%x%x%x%x%f[%W]") then
+                        return true
+                    end
+
+                    for value in text:gmatch("[ =:'\"](#?%x%x%x%x%x%x)%f[%W]") do
+                        if value:find("[#%a]") then
+                            return true
+                        end
+                    end
+                end
+
+                return false
+            end
+
             ---@type MiniHipatterns.Highlighter
             local hex = {
-                pattern = "[ =:'\"]()#?%x%x%x%x%x%x%f[%W]",
-                group = function(_buf, match, _data)
+                pattern = {
+                    "[ =:'\"]()#?%x%x%x%x%x%x%f[%W]",
+                    -- Bare values at line start are skipped: words like "decade" and "facade" are valid hex.
+                    "^()#%x%x%x%x%x%x%f[%W]",
+                },
+                group = function(buf_id, match, data)
+                    if match:find("^%d+$") and not near_unambiguous_color(buf_id, data.line) then
+                        return nil
+                    end
+
                     local color = vim.startswith(match, "#") and match or "#" .. match
                     return compute_hex_color_group(color, "bg")
                 end,
