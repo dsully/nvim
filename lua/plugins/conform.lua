@@ -28,9 +28,6 @@ return {
                         ignore_errors = true,
                     },
                 },
-                jq = {
-                    prepend_args = { "--sort-keys" },
-                },
                 xmlformatter = {
                     prepend_args = { "--blanks", "--indent", "4" },
                 },
@@ -38,7 +35,6 @@ return {
             formatters_by_ft = {
                 caddy = { "caddy" },
                 go = { "gofumpt" },
-                json = { "jq" },
                 lua = { "stylua" },
                 make = { "bake" },
                 -- markdown = function(bufnr)
