@@ -45,7 +45,7 @@ local read_command = function(args)
         local xml = vim.system({ "plutil", "-convert", "xml1", "-r", args.file, "-o", "-" }, { text = true }):wait().stdout
 
         if xml then
-            vim.api.nvim_buf_set_lines(bufnr, -1, -1, false, vim.split(xml, "\n"))
+            vim.api.nvim_buf_set_lines(bufnr, -1, -1, false, xml)
 
             local size = (vim.uv.fs_stat(args.file) or {}).size or 0
 

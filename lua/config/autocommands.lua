@@ -176,7 +176,7 @@ end, {
 })
 
 ev.on(ev.BufWritePre, function(args)
-    pcall(vim.uv.fs_mkdir, vim.fs.dirname(args.file), 511)
+    pcall(vim.fs.mkdir, vim.fs.dirname(args.file), { parents = true })
 end, {
     desc = "Create parent directories before write.",
 })
@@ -220,6 +220,12 @@ ev.on(ev.TextYankPost, function()
 end, {
     desc = "Copy yanked text to system clipboard",
     group = ev.group("SmartYank", true),
+})
+
+ev.on({ ev.TextYankPost, ev.TextPutPost }, function()
+    vim.hl.hl_op({ higroup = "Visual", timeout = 300 })
+end, {
+    desc = "Highlight yanked and pasted text.",
 })
 
 -- Replaces Nvim's default handler, which picks the same choice but notifies "W325: Ignoring swapfile".

@@ -45,7 +45,7 @@ function M.read(buf)
 
     -- No undo step for the load: undoing it would empty the buffer, and a write would empty the note.
     vim.bo[buf].undolevels = -1
-    vim.api.nvim_buf_set_lines(buf, 0, -1, false, vim.split(markdown, "\n"))
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, markdown)
     vim.bo[buf].undolevels = -123456
 
     vim.b[buf].apple_notes_version = header:match("| version: (%S+)")

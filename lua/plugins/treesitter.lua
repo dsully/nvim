@@ -2,7 +2,6 @@ local parsers = {
     "bash",
     "caddy",
     "css",
-    "diff",
     "editorconfig",
     "fish",
     "git_config",
@@ -53,6 +52,7 @@ return {
                 },
                 min_width = 120,
                 noauto_install = {
+                    "diff",
                     "lua",
                     "markdown",
                     "markdown_inline",

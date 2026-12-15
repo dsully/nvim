@@ -119,6 +119,7 @@ M.ui = {
         DiffChange = { fg = colors.yellow.base },
         DiffDelete = { fg = colors.red.base },
         DiffText = { fg = colors.blue.base },
+        Dimmed = { fg = colors.gray.bright },
         Directory = { fg = colors.white.bright },
         EndOfBuffer = { fg = colors.bg },
         ErrorMsg = { fg = colors.red.base },
@@ -175,7 +176,7 @@ M.ui = {
 
         -- This exists here too for bootstrapping.
         LazyButton = { bg = colors.black.base },
-        LazyDimmed = { link = "Comment" },
+        LazyDimmed = { link = hl.Dimmed },
     },
 
     syntax = {
@@ -367,7 +368,7 @@ M.ui = {
         PackFloatCommitScope = { italic = true },
         PackFloatCommitIssue = { link = "Number" },
         PackFloatCommitBreaking = { link = "DiagnosticError" },
-        PackFloatDimmed = { link = "Conceal" },
+        PackFloatDimmed = { link = hl.Dimmed },
     },
 
     semantic_tokens = {
@@ -772,7 +773,7 @@ M.plugins = {
     lazy = {
         LazyButton = { bg = colors.black.base },
         LazyCommit = { fg = colors.white.bright },
-        LazyDimmed = { link = "Comment" },
+        LazyDimmed = { link = hl.Dimmed },
         LazyProp = { fg = colors.white.bright },
     },
 

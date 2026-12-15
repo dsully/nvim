@@ -94,6 +94,12 @@ return {
             { "]", group = "next", icon = "󰒭" },
             { "g", group = "go to", icon = defaults.icons.misc.exit },
             { "z", group = "spelling & folds", icon = "󰀬 " },
+            { "Q", desc = "Toggle multicursor", mode = { "n", "x" } },
+            { "zq", desc = "Add cursors on motion" },
+            { "gQ", desc = "Restore multicursors" },
+            { "ZR", desc = "Restart Neovim" },
+            { "]N", desc = "Next sibling treesitter node", mode = "x" },
+            { "[N", desc = "Previous sibling treesitter node", mode = "x" },
 
             -- Navigation mappings (don't count as jumps)
             {
