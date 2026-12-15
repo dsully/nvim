@@ -1,5 +1,6 @@
 vim.o.cmdheight = 0
-vim.opt.messagesopt:append("maxheight:50,timeout:5000")
+vim.opt.messagesopt:append("maxheight:50,pager:<CR>,timeout:5000")
+vim.opt.fillchars:append("msgsep:─")
 
 local ui2 = require("vim._core.ui2")
 
@@ -7,31 +8,22 @@ ui2.enable({
     enable = true,
     msg = {
         targets = {
-            [""] = "msg",
-            empty = "cmd",
-            bufwrite = "msg",
+            default = "msg",
             confirm = "cmd",
-            emsg = "pager",
-            echo = "msg",
-            echomsg = "msg",
             echoerr = "pager",
+            empty = "cmd",
+            emsg = "pager",
             list_cmd = "pager",
             lua_error = "pager",
-            lua_print = "msg",
-            progress = "msg",
             rpc_error = "pager",
-            quickfix = "msg",
             search_cmd = "cmd",
             search_count = "cmd",
             shell_cmd = "pager",
             shell_err = "pager",
             shell_out = "pager",
-            shell_ret = "msg",
-            undo = "msg",
+            typed_cmd = "cmd",
             verbose = "pager",
             wildlist = "cmd",
-            wmsg = "msg",
-            typed_cmd = "cmd",
         },
         dialog = {
             height = 0.5,
@@ -45,21 +37,19 @@ ui2.enable({
     },
 })
 
--- Customize the msg window appearance.
 ev.on(ev.FileType, function()
-    vim.api.nvim_win_set_config(0, { border = "none" })
-
-    vim.wo[0][0].winhighlight = "Normal:MsgArea,Search:,CurSearch:,IncSearch:"
+    vim.wo[0][0].winhighlight = "Normal:NormalFloat,FloatBorder:FloatBorder,Search:,CurSearch:,IncSearch:"
 end, {
-    pattern = "msg",
+    pattern = { "msg", "dialog" },
 })
 
-ev.on(ev.FileType, function()
-    local win = ui2.wins and ui2.wins.msg
-    if win and vim.api.nvim_win_is_valid(win) then
-        vim.api.nvim_set_option_value("winhighlight", "Normal:NormalFloat,FloatBorder:FloatBorder", { scope = "local", win = win })
-    end
-end, { pattern = "msg" })
+ev.on(ev.FileType, function(args)
+    vim.wo[0][0].winhighlight = "Normal:NormalFloat,FloatBorder:FloatBorder"
+    vim.wo[0][0].wrap = true
+    vim.keymap.set("n", "<Esc>", "<Cmd>wincmd c<CR>", { buffer = args.buf, silent = true, desc = "Close pager" })
+end, {
+    pattern = "pager",
+})
 
 local msgs = require("vim._core.ui2.messages")
 
@@ -270,22 +260,7 @@ local function show_cmdline(content, pos, firstc, prompt, indent, level, hl_id)
     highlight(text, format.lang, #prompt + indent)
 end
 
-local function is_search()
-    local type = vim.fn.getcmdtype()
-    return type == "/" or type == "?"
-end
-
--- ui2 sets 'cmdheight' to 1 for every cmdline. For search, keep it 0: tiny-cmdline pins search to the
--- bottom row, which is then the statusline row (like noice's bottom_search preset), so the statusline does not move.
-rawset(cmdline, "cmdline_show", function(...)
-    show_cmdline(...)
-
-    if is_search() then
-        vim._with({ noautocmd = true, o = { splitkeep = "screen" } }, function()
-            vim.o.cmdheight = 0
-        end)
-    end
-end)
+rawset(cmdline, "cmdline_show", show_cmdline)
 
 rawset(cmdline, "cmdline_pos", function(pos, level, ...)
     orig_cmdline_pos(math.max(pos - (hidden[level] or 0), 0), level, ...)
@@ -296,151 +271,6 @@ rawset(cmdline, "cmdline_hide", function(level, ...)
     vim.api.nvim_buf_clear_namespace(ui2.bufs.cmd, cmdline_ns, 0, -1)
     orig_cmdline_hide(level, ...)
 end)
-
--- Changing 'cmdheight' redraws the screen after Neovim's one-shot incsearch highlight, so search matches are drawn here.
-
----@class config.ui2.Search
----@field win integer
----@field hlsearch boolean 'hlsearch' when the search started.
----@field v_hlsearch integer v:hlsearch when the search started.
----@field ids integer[] Match ids in win.
-
----@type config.ui2.Search?
-local search
-
----@param text string
----@param delimiter string
----@return string pattern The text before an unescaped delimiter, which starts a search offset.
-local function search_pattern(text, delimiter)
-    local i = 1
-
-    while i <= #text do
-        local char = text:sub(i, i)
-
-        if char == "\\" then
-            i = i + 2
-        elseif char == delimiter then
-            return text:sub(1, i - 1)
-        else
-            i = i + 1
-        end
-    end
-
-    return text
-end
-
----@param pattern string
-local function with_case(pattern)
-    if pattern:find("\\[cC]") then
-        return pattern
-    end
-
-    local ignore = vim.o.ignorecase and not (vim.o.smartcase and pattern:find("%u"))
-
-    return (ignore and "\\c" or "\\C") .. pattern
-end
-
----@param state config.ui2.Search
-local function clear_matches(state)
-    for _, id in ipairs(state.ids) do
-        pcall(vim.fn.matchdelete, id, state.win)
-    end
-
-    state.ids = {}
-end
-
----@param state config.ui2.Search
-local function add_matches(state)
-    local type = vim.fn.getcmdtype()
-    local text = vim.fn.getcmdline()
-    local pattern = search_pattern(text, type)
-    local has_offset = #pattern < #text
-
-    if pattern == "" then
-        return
-    end
-
-    pattern = with_case(pattern)
-
-    local ok, id = pcall(vim.fn.matchadd, "Search", pattern, 10, -1, { window = state.win })
-
-    if not ok then
-        return
-    end
-
-    state.ids[#state.ids + 1] = id --[[@as integer]]
-
-    -- Incsearch leaves the cursor at the end of the current match, but not reliably with an offset.
-    if has_offset then
-        return
-    end
-
-    local pos = vim.fn.searchpos(pattern, "bcnW")
-
-    if pos[1] > 0 then
-        local line = vim.fn.getline(pos[1]) --[[@as string]]
-        local length = #vim.fn.matchstr(line:sub(pos[2]), pattern)
-
-        state.ids[#state.ids + 1] = vim.fn.matchaddpos("IncSearch", { { pos[1], pos[2], math.max(length, 1) } }, 11, -1, { window = state.win }) --[[@as integer]]
-    end
-end
-
-ev.on(ev.CmdlineEnter, function()
-    search = {
-        win = vim.api.nvim_get_current_win(),
-        hlsearch = vim.o.hlsearch,
-        v_hlsearch = vim.v.hlsearch,
-        ids = {},
-    }
-
-    -- Hide the matches of the previous search while typing. v:hlsearch does not work: incsearch restores it.
-    vim.o.hlsearch = false
-end, {
-    desc = "Start drawing search matches",
-    pattern = { "/", "?" },
-})
-
-local function refresh_matches()
-    if search and is_search() then
-        clear_matches(search)
-        add_matches(search)
-    end
-end
-
-ev.on(ev.CmdlineChanged, refresh_matches, {
-    desc = "Draw search matches",
-    pattern = { "/", "?" },
-})
-
--- CTRL-G and CTRL-T move to another match without a change to the cmdline, so CmdlineChanged does not fire.
-vim.on_key(function(key)
-    if search and (key == "\7" or key == "\20") then
-        vim.schedule(function()
-            refresh_matches()
-
-            if search then
-                vim.api.nvim__redraw({ win = search.win, flush = true })
-            end
-        end)
-    end
-end, vim.api.nvim_create_namespace("dsully.search_keys"))
-
-ev.on(ev.CmdlineLeave, function()
-    if not search then
-        return
-    end
-
-    clear_matches(search)
-
-    -- Setting 'hlsearch' also sets v:hlsearch to 1, so restore both. A completed search sets v:hlsearch after this.
-    vim.o.hlsearch = search.hlsearch
-    vim.v.hlsearch = search.v_hlsearch
-
-    search = nil
-end, {
-    desc = "Stop drawing search matches",
-    pattern = { "/", "?" },
-})
 
 require("lib.progress").setup()
 

@@ -136,6 +136,7 @@ M.ui = {
         ModesVisual = { bg = colors.magenta.base },
         MoreMsg = { bold = true, fg = colors.fg, bg = colors.bg },
         MsgArea = {},
+        MsgSeparator = { link = hl.FloatBorder },
         NonText = { bg = colors.gray.base, fg = colors.fg },
         Normal = { bg = colors.bg, fg = colors.fg },
         NormalFloat = { bg = colors.black.base, fg = colors.white.dim },
