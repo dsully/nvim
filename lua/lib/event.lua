@@ -14,8 +14,6 @@ local M = {
     BufHidden = "BufHidden",
     --- before leaving a buffer
     BufLeave = "BufLeave",
-    --- after the 'modified' state of a buffer changes
-    BufModifiedSet = "BufModifiedSet",
     --- after creating any buffer
     BufNew = "BufNew",
     --- when creating a buffer for a new file
@@ -40,10 +38,14 @@ local M = {
     BufWritePost = "BufWritePost",
     --- before writing a buffer
     BufWritePre = "BufWritePre",
+    --- after a channel is closed
+    ChanClose = "ChanClose",
     --- info was received about channel
     ChanInfo = "ChanInfo",
     --- channel was opened
     ChanOpen = "ChanOpen",
+    --- after an atomic user action
+    CmdAtom = "CmdAtom",
     --- command undefined
     CmdUndefined = "CmdUndefined",
     --- command line was modified
@@ -80,6 +82,8 @@ local M = {
     DiffUpdated = "DiffUpdated",
     --- directory changed
     DirChanged = "DirChanged",
+    --- after a dir listing is rendered
+    DirReadPost = "DirReadPost",
     --- after changing the 'encoding' option
     EncodingChanged = "EncodingChanged",
     --- before exiting
@@ -168,6 +172,8 @@ local M = {
     SearchWrapped = "SearchWrapped",
     --- after loading a session file
     SessionLoadPost = "SessionLoadPost",
+    --- before :mksession writes a session file
+    SessionWritePre = "SessionWritePre",
     --- after ":!cmd"
     ShellCmdPost = "ShellCmdPost",
     --- after ":1,2!cmd", ":w !cmd", ":r !cmd".
@@ -196,6 +202,8 @@ local M = {
     TabEnter = "TabEnter",
     --- before leaving a tab page
     TabLeave = "TabLeave",
+    --- after tabs are reordered
+    TabMoved = "TabMoved",
     --- when creating a new tab
     TabNew = "TabNew",
     --- after entering a new tab
@@ -218,6 +226,10 @@ local M = {
     TextChangedI = "TextChangedI",
     --- text was modified in Insert mode(popup)
     TextChangedP = "TextChangedP",
+    --- after putting text
+    TextPutPost = "TextPutPost",
+    --- before putting text
+    TextPutPre = "TextPutPre",
     --- after a yank or delete was done (y, d, c)
     TextYankPost = "TextYankPost",
     --- after UI attaches

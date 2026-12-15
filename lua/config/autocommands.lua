@@ -74,7 +74,7 @@ ev.on(ev.FileType, function()
 
     --- Fold the output of vim.lsp config.
     if vim.bo.filetype ~= "checkhealth" then
-        vim.opt_local.foldenable = false
+        vim.wo.foldenable = false
     end
 end, {
     desc = "Update format options and folding.",
@@ -82,7 +82,7 @@ end, {
 
 ev.on(ev.BufReadCmd, function(args)
     vim.cmd.bdelete({ args.buf, bang = true })
-    vim.cmd.edit(vim.uri_to_fname(args.file))
+    vim.cmd.edit(vim.uri.to_fname(args.file))
 end, {
     desc = "Allow opening of file:/// URLs as a file.",
     nested = true,
@@ -163,7 +163,7 @@ end, {
 })
 
 ev.on(ev.BufWritePre, function()
-    vim.opt_local.undofile = false
+    vim.bo.undofile = false
 end, {
     desc = "Disable the undo file for temporary files.",
     pattern = {
@@ -182,15 +182,13 @@ end, {
 })
 
 ev.on(ev.BufWriteCmd, function()
-    vim.opt_local.modified = false
+    vim.bo.modified = false
 end, {
     desc = "Don't let me write out a file named ';'",
     pattern = ";",
 })
 
 ev.on(ev.TextYankPost, function()
-    -- vim.hl.on_yank({ higroup = "Visual", timeout = 500 })
-
     -- Copy data to system clipboard only when we are pressing 'y'. 'd', 'x' will be filtered out.
     if vim.v.operator ~= "y" then
         return
@@ -220,7 +218,7 @@ ev.on(ev.TextYankPost, function()
 
     copy(yank_data)
 end, {
-    desc = "Copy and highlight yanked text to system clipboard",
+    desc = "Copy yanked text to system clipboard",
     group = ev.group("SmartYank", true),
 })
 

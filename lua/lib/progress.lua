@@ -69,11 +69,6 @@ local function render()
         return close()
     end
 
-    -- Windows cannot be opened or moved from the command-line window.
-    if vim.fn.getcmdwintype() ~= "" then
-        return
-    end
-
     table.sort(list, function(a, b)
         return a.seq > b.seq
     end)

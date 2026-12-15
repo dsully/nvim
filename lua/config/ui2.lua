@@ -1,10 +1,10 @@
 vim.o.cmdheight = 0
+vim.opt.messagesopt:append("maxheight:50,timeout:5000")
 
 local ui2 = require("vim._core.ui2")
 
 ui2.enable({
     enable = true,
-    ---@type 'cmd'|'msg' Where to place regular messages, either in the
     msg = {
         targets = {
             [""] = "msg",
@@ -15,7 +15,6 @@ ui2.enable({
             echo = "msg",
             echomsg = "msg",
             echoerr = "pager",
-            completion = "cmd",
             list_cmd = "pager",
             lua_error = "pager",
             lua_print = "msg",
@@ -34,20 +33,15 @@ ui2.enable({
             wmsg = "msg",
             typed_cmd = "cmd",
         },
-        cmd = {
-            height = 0.5,
-        },
         dialog = {
             height = 0.5,
         },
         msg = {
             height = 0.3,
-            timeout = 5000,
         },
         pager = {
             height = 0.5,
         },
-        timeout = 3000, -- Time a message is visible in the message window.
     },
 })
 
@@ -129,8 +123,6 @@ local skip_messages = {
     "%d+ more lines?",
     "%d+ lines? less",
     "%d+ fewer lines",
-    "^%d+ changes?; before #%d+",
-    "^%d+ changes?; after #%d+",
     "^%-%-No lines in buffer%-%-$",
     "%d+ lines yanked",
     "%d+ lines [<>]ed",
@@ -248,8 +240,7 @@ local function highlight(text, lang, col)
 end
 
 -- The icon is passed as the prompt: ui2 then keeps the cursor after it, which inline virtual text and conceal do not.
--- hl_id is passed through unchanged, so newer Nvim does not treat the icon as an input() prompt.
--- Without an input() prompt, older Nvim sends prompt "" and hl_id 0; newer Nvim sends false and -1 (neovim/neovim@e542b42903).
+-- hl_id is passed through unchanged, so Nvim does not treat the icon as an input() prompt.
 local function show_cmdline(content, pos, firstc, prompt, indent, level, hl_id)
     local text = table.concat(vim.tbl_map(function(chunk)
         return chunk[2]
@@ -270,9 +261,6 @@ local function show_cmdline(content, pos, firstc, prompt, indent, level, hl_id)
     M.cmdline_col = vim.fn.strdisplaywidth(prompt) + indent - hidden[level]
 
     orig_cmdline_show({ { 0, text } }, math.max(pos - hidden[level], 0), "", prompt, indent, level, hl_id)
-
-    -- Older Nvim sets this from #prompt, and then routes messages to the dialog window as for input().
-    cmdline.prompt = false
 
     vim.api.nvim_buf_clear_namespace(ui2.bufs.cmd, cmdline_ns, 0, -1)
     vim.api.nvim_buf_set_extmark(ui2.bufs.cmd, cmdline_ns, cmdline.srow, 0, {

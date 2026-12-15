@@ -73,9 +73,9 @@ function M.buffers_for_client(filter)
         ipairs(vim.lsp.get_clients(filter) --[[@as vim.lsp.Client[] ]])
     do
         if not M.should_ignore(client) then
-            local buffers = client.attached_buffers
+            local buffers = vim.tbl_keys(client.attached_buffers or {})
 
-            if buffers and vim.tbl_count(buffers) > 0 then
+            if #buffers > 0 then
                 clients[#clients + 1] = {
                     client = client,
                     buffers = buffers,

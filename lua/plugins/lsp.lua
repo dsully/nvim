@@ -31,42 +31,6 @@ return {
                 update_in_insert = false, -- https://www.reddit.com/r/neovim/comments/pfk209/nvimlsp_too_fast/
             } --[[@as vim.diagnostic.Opts]])
 
-            -- 0.12.4 predates neovim/neovim#40839. The underline handler defers
-            -- drawing until BufRead but never checks `lnum` against the buffer, so
-            -- a buffer that loads shorter than its cached diagnostics (snacks
-            -- pickers open files via `bufadd` + `:buffer`) throws E5108 out of
-            -- BufReadPost. That aborts the read, which leaves the buffer flagged
-            -- `[Read errors]` and makes a plain `:w` fail with E13. Upstream's own
-            -- cleanup can't cancel the pending autocmd, so filter before handing
-            -- off. Drop this once nvim ships the fix.
-            local underline = vim.diagnostic.handlers.underline
-            local show = assert(underline.show)
-
-            underline.show = function(namespace, bufnr, diagnostics, opts)
-                bufnr = bufnr == 0 and vim.api.nvim_get_current_buf() or bufnr
-
-                local function in_range()
-                    local last = vim.api.nvim_buf_line_count(bufnr) - 1
-
-                    return vim.tbl_filter(function(d)
-                        return d.lnum <= last
-                    end, diagnostics)
-                end
-
-                if vim.api.nvim_buf_is_loaded(bufnr) then
-                    show(namespace, bufnr, in_range(), opts)
-                    return
-                end
-
-                vim.api.nvim_create_autocmd(ev.BufReadPost, {
-                    buffer = bufnr,
-                    once = true,
-                    callback = function()
-                        show(namespace, bufnr, in_range(), opts)
-                    end,
-                })
-            end
-
             ---@type table<string, string[]|boolean>?
             local kind_filter = {
                 default = {
@@ -249,33 +213,6 @@ return {
                         vim.lsp.semantic_tokens.enable(state)
                     end,
                 }):map("<space>tS")
-
-                -- From petertriho
-                --
-                -- Workaround for a Neovim bug in the built-in semantic-tokens engine:
-                -- STHighlighter's LspNotify autocmd routes every client's didOpen/didChange
-                -- to send_request()/reset(), but clients without semantic-token support
-                -- (e.g. harper_ls, typos_lsp) never get on_attach(), so client_state[id]
-                -- is nil and reset_timer() crashes ("attempt to index local 'state'").
-                -- No-op those calls for clients that don't participate in semantic tokens.
-                -- Upstream still unfixed as of nightly 4de7038; remove once patched.
-                local semantic_tokens = require("vim.lsp.semantic_tokens")
-                local semantic_highliter = semantic_tokens.__STHighlighter
-
-                if semantic_highliter then
-                    for _, method in ipairs({ "reset_timer", "reset" }) do
-                        ---@type fun(self: any, client_id: integer)
-                        local original = semantic_highliter[method]
-
-                        semantic_highliter[method] = function(self, client_id)
-                            if not self.client_state[client_id] then
-                                return
-                            end
-
-                            return original(self, client_id)
-                        end
-                    end
-                end
             end)
 
             nvim.lsp.on_supports_method("textDocument/codeLens", function()

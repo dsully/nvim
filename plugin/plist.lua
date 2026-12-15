@@ -60,7 +60,7 @@ local read_command = function(args)
     vim.bo[bufnr].modifiable = true
     vim.bo[bufnr].modified = false
     vim.bo[bufnr].readonly = false
-    vim.opt_local.wrap = false
+    vim.wo.wrap = false
 end
 
 ---@param args vim.api.keyset.create_autocmd.callback_args

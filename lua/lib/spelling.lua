@@ -118,7 +118,7 @@ function M.add_word_to_codebook(word)
     -- codebook-lsp reloads its config when notified of a watched-file change.
     for _, client in ipairs(vim.lsp.get_clients({ name = "codebook" })) do
         client:notify("workspace/didChangeWatchedFiles", {
-            changes = { { uri = vim.uri_from_fname(path), type = 2 } },
+            changes = { { uri = vim.uri.from_fname(path), type = 2 } },
         })
     end
 end

@@ -20,7 +20,7 @@ return {
     on_attach = function(client, bufnr)
         if client:supports_method("workspace/executeCommand") then
             keys.map("grs", function()
-                client:exec_cmd({ title = "Sort JSON", command = "json.sort", arguments = { vim.uri_from_bufnr(bufnr) } }, { bufnr = bufnr })
+                client:exec_cmd({ title = "Sort JSON", command = "json.sort", arguments = { vim.uri.from_buf(bufnr) } }, { bufnr = bufnr })
             end, "Sort JSON keys", "n", { buffer = bufnr })
         end
     end,
