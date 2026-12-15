@@ -28,9 +28,6 @@ return {
                         ignore_errors = true,
                     },
                 },
-                xmlformatter = {
-                    prepend_args = { "--blanks", "--indent", "4" },
-                },
             },
             formatters_by_ft = {
                 caddy = { "caddy" },
@@ -46,7 +43,7 @@ return {
                 toml = function(bufnr)
                     return vim.fs.basename(nvim.file.filename(bufnr)) == "pyproject.toml" and { "pyproject-fmt" } or {}
                 end,
-                xml = { "xmlformatter" },
+                xml = { "xq" },
             },
         }
     end,
