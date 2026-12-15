@@ -71,7 +71,11 @@ do
         }
 
         if vim.env.WORK ~= nil then
-            spec[#spec + 1] = { import = "plugins.work" }
+            local has_work = #vim.api.nvim_get_runtime_file("lua/plugins/work", false) > 0 or #vim.api.nvim_get_runtime_file("lua/plugins/work.lua", false) > 0
+
+            if has_work then
+                spec[#spec + 1] = { import = "plugins.work" }
+            end
         end
 
         require("zpack").setup({
